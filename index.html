@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Example Tour Management (EMT)</title>
+<meta name="claude:search" content="A sample tour management dashboard with invented data. Track revenue, bookings, payments, customer chats, leads and team members, in light or dark mode. A clean tourism CRM and booking admin.">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#141a24;--mute:#687285;--line:#e6e8ee;--acc:#1f6f5c;--on:#fff;--soft:#e8f3f0;--ok:#157f3b;--okbg:#dcf5e3;--due:#a85b00;--duebg:#fdf0da;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1218;--card:#161b23;--ink:#e8ebf1;--mute:#929cae;--line:#262e3a;--acc:#4fbfa0;--on:#08211a;--soft:#17302a;--ok:#63d68b;--okbg:#143322;--due:#f0b35a;--duebg:#35270f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1218;--card:#161b23;--ink:#e8ebf1;--mute:#929cae;--line:#262e3a;--acc:#4fbfa0;--on:#08211a;--soft:#17302a;--ok:#63d68b;--okbg:#143322;--due:#f0b35a;--duebg:#35270f;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 'Instrument Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:215px minmax(0,1fr);min-height:100vh}
+nav{border-right:1px solid var(--line);padding:18px 10px;display:flex;flex-direction:column;gap:2px}
+nav b{padding:0 10px 16px;font-size:16px}
+nav a{padding:7px 10px;border-radius:6px;color:var(--mute);text-decoration:none}
+nav a.on{background:var(--soft);color:var(--ink);font-weight:500}
+main{padding:24px 28px;min-width:0}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:22px;font-weight:600}h2{font-size:14px;padding:14px 16px;border-bottom:1px solid var(--line)}
+button,input,select{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:6px 11px}
+button{cursor:pointer;font-weight:500}.p{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.stats,.box,dialog{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px}
+.stats div{padding:16px}.stats strong{display:block;font-size:24px}
+small,.m{color:var(--mute)}
+.box{margin-bottom:16px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--soft);font-size:12px}
+.ok{background:var(--okbg);color:var(--ok);font-weight:600}.due{background:var(--duebg);color:var(--due)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.bars{display:flex;align-items:flex-end;gap:12px;height:180px;padding:16px}
+.bars div{flex:1;text-align:center;font-size:12px;color:var(--mute)}.bars i{display:block;background:var(--acc);border-radius:4px 4px 0 0;margin-top:4px}
+.chat{display:grid;grid-template-columns:240px minmax(0,1fr);height:520px;overflow:hidden}
+.list{border-right:1px solid var(--line);overflow:auto}
+.list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 14px}.list .on{background:var(--soft)}
+.conv{display:flex;flex-direction:column;min-height:0}.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+#msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:75%;padding:8px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);align-self:flex-start}.me{align-self:flex-end;background:var(--soft);border-color:transparent}
+.send{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.send input{flex:1;min-width:0}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:12px;overflow-x:auto}
+.lead{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:8px}
+dialog{margin:auto;padding:20px;width:min(380px,92vw);color:var(--ink)}dialog::backdrop{background:#0007}dialog p{margin:6px 0}
+@media(max-width:750px){.app{display:block}nav{flex-direction:row;overflow-x:auto;border:0;border-bottom:1px solid var(--line);padding:8px}nav b{display:none}main{padding:14px}.chat{grid-template-columns:110px minmax(0,1fr)}}
+nav{background:var(--card)}.box,.stats{box-shadow:0 1px 3px #0000000d}tr:hover td{background:var(--soft)}
+.av{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--acc);font-weight:600;margin-right:8px;font-size:12px}
+.chip{margin:0 6px 12px 0;border-radius:99px}.chip.on{background:var(--ink);color:var(--card)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.cal div{min-height:74px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}.cal span{display:block;font-size:11px;background:var(--soft);color:var(--acc);border-radius:4px;padding:2px 4px}
+.form{padding:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:end}.form label{display:grid;gap:4px}
+nav{background:#17352c;color:#fff;overflow-y:auto}nav a{color:#c5d6cf;display:flex;justify-content:space-between}nav a.on{background:#ffd23f;color:#17352c}
+nav small{color:#86a398;padding:14px 10px 4px}nav i{font-style:normal;background:#e5484d;color:#fff;border-radius:99px;padding:0 7px;font-size:11px}
+button.p{background:#ffd23f;border-color:#ffd23f;color:#17352c}.box,.stats{border-radius:14px}.menu{display:none}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;padding:16px}.info b{display:block}
+#login{position:fixed;inset:0;z-index:30;background:#17352c;display:grid;place-items:center;padding:20px}#login[hidden]{display:none}
+#login div{background:var(--card);border-radius:16px;padding:28px;width:min(340px,100%);display:grid;gap:12px}
+#sign{font-size:clamp(32px,9vw,96px);text-align:center;padding:40px 16px;background:#fff;color:#000;border-radius:12px;font-weight:600}
+@media(max-width:750px){nav{position:fixed;top:0;bottom:0;left:0;width:230px;z-index:20;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) 10px calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-101%);transition:.2s}nav.open{transform:none}nav b{display:block}nav a,nav small{flex:none}.menu{display:inline-block;margin-right:8px}.two{grid-template-columns:minmax(0,1fr)}.cal div{padding:3px;font-size:11px}}
+body{background:#f6f7f6}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body{background:var(--bg)}}:root[data-theme=dark] body{background:var(--bg)}
+.app{grid-template-columns:250px minmax(0,1fr)}nav{background:#2a3a35;position:sticky;top:0;height:100vh;padding:16px 12px}
+.logo{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;font-weight:600;font-size:16px;line-height:1.1}.logo span{display:block;font-size:10px;color:#9fb3ac}
+summary{cursor:pointer;list-style:none}nav summary{color:#8fa49d;padding:14px 10px 6px;font-weight:500}nav summary::after{content:'▾';float:right}nav details:not([open]) summary::after{content:'▸'}
+nav a{align-items:center;gap:12px;justify-content:flex-start;padding:10px 12px;border-radius:9px;color:#fff;font-weight:500}nav a i{margin-left:auto}svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.foot{margin-top:auto;border-top:1px solid #ffffff22;padding-top:6px}main{padding:0 24px 24px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);margin:0 -24px 20px;padding:14px 24px;border-bottom:1px solid var(--line);align-items:center}h1{font-size:18px}
+.box,.stats{border-color:transparent}.chip{border-radius:8px}.chip.on{background:var(--card);color:var(--ink);border-color:#5cab3a}.chip b{background:var(--soft);border-radius:5px;padding:0 6px;margin-left:8px;font-size:12px}.chip.on b{background:#5cab3a;color:#fff}
+.row{display:grid;grid-template-columns:1.4fr 1.3fr 1fr 1fr 34px;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:8px;box-shadow:0 1px 3px #0000000d}.row small{display:block}
+.kb{position:relative}.kb summary{text-align:center;font-size:20px}.kb div{position:absolute;right:0;top:30px;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 8px 24px #0002;width:170px}.kb button{display:block;width:100%;border:0;text-align:left}
+@media(max-width:750px){.app{display:block}nav{position:fixed;height:auto}main{padding:0 14px 20px}header{margin:0 -14px 16px;padding:12px 14px}.row{grid-template-columns:minmax(0,1fr) 34px}.row>div{grid-column:1;overflow-wrap:anywhere}.row>.kb{grid-column:2;grid-row:1}}
+.x,#shade{display:none}
+@media(max-width:750px){.x{display:block;margin-left:auto;background:none;border:0;color:#fff;font-size:24px}body:has(nav.open) #shade{display:block;position:fixed;inset:0;background:#0008;z-index:15}}
+</style></head><body>
+<div class="app"><nav id="nav"></nav><main id="main"></main></div><div id="login" hidden><div><h1>EMT admin</h1><small>Example Tour Management</small><input id="u" placeholder="Username" autocomplete="username"><input id="pw" type="password" placeholder="Password" onkeydown="if(event.key=='Enter')login()"><button class="p" onclick="login()">Sign in</button><small id="err">Demo sign in: admin / admin</small></div></div><div id="shade" onclick="closeNav()"></div><dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s),usd=n=>'$'+n.toLocaleString('en-US'),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+// name, country, email, phone, tour, start, end, guests, total, paid, gateway, paid on
+const B=[
+['Aiko Tanaka','Japan','aiko@example.com','+81 90 0000 1111','Hill Country','12 Jan','16 Jan',2,1780,890,'PayPal','02 Dec'],
+['Oliver Brown','United Kingdom','oliver@example.com','+44 7700 900123','South Coast','18 Jan','24 Jan',4,5360,5360,'Stripe','09 Dec'],
+['Priya Sharma','India','priya@example.com','+91 90000 22222','Cultural Triangle','23 Jan','26 Jan',3,2160,720,'PayPal','15 Dec'],
+['Noah Dubois','France','noah@example.com','+33 6 00 00 00 00','Wildlife Safari','02 Feb','04 Feb',2,1120,1120,'Stripe','22 Dec']];
+const P=B.map(b=>[b[11],b[0],b[10],b[9]]).reverse();
+const chats=[
+{n:'Emma Wilson',s:'WhatsApp',a:'Dilani',m:[[0,'Hi! I saw your Facebook ad. Is the Hill Country tour free in March?'],[1,'Hello Emma, yes it is. How many guests?'],[0,'Two adults.']]},
+{n:'Lukas Weber',s:'WhatsApp',a:'Nimal',m:[[0,'Can we add Sigiriya to day 2?'],[1,'Of course. I will send the updated plan today.']]},
+{n:'Priya Sharma',s:'Website',a:'Dilani',m:[[0,'When is my balance due?'],[1,'Seven days before the tour starts.']]},
+{n:'James Carter',s:'Facebook',a:'Unassigned',m:[[0,'What is the price of the safari for a family of four?']]}];
+let team=[['Nimal Perera','Driver guide'],['Kasun Silva','Chauffeur'],['Dilani Fernando','Sales and chat'],['Ruwan Jayasinghe','Safari guide']];
+const stages=['New','Contacted','Quoted','Booked'],leads=[
+['Emma Wilson','Facebook','+61 400 000 111','Hill Country',0],['James Carter','Facebook','+1 202 555 0143','Wildlife Safari',0],
+['Sophie Martin','Website','+33 6 11 11 11 11','South Coast',2],['Daniel Kim','Website','+82 10 0000 2222','Cultural Triangle',0],
+['Laura Rossi','Google','+39 320 000 0000','South Coast',1],['Peter Novak','Google','+420 600 000 000','Hill Country',0],
+['Lukas Weber','WhatsApp','+49 151 0000000','Cultural Triangle',1]];
+const price={'Hill Country':890,'Cultural Triangle':720,'South Coast':1340,'Wildlife Safari':560},sources=['Website','Google','Facebook','WhatsApp'];
+let filter='All',q={t:'Hill Country',g:2,d:0,c:0};const guide={};
+const av=n=>`<span class="av">${n.split(' ').map(w=>w[0]).join('')}</span>`;
+const pages=['Overview','Leads','CRM','Bookings','Calendar','Quotes','Payments','Team'];const icons=['◧','◎','✉','▤','▦','✎','$','☺'];
+let page='Overview',cur=0;
+const stats=a=>`<div class="stats">${a.map(x=>`<div><span class="m">${x[0]}</span><strong>${x[1]}</strong><small>${x[2]}</small></div>`).join('')}</div>`;
+const table=(t,h,r)=>`<div class="box"><h2>${t}</h2><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const sum=i=>B.reduce((s,b)=>s+b[i],0);
+const status=b=>b[9]>=b[8]?'<span class="tag ok">✓ Paid in full</span>':'<span class="tag due">'+(b[9]?'Advance paid':'Not paid')+'</span>';
+const payT=(t,n)=>table(t,['Date','Customer','Method','Amount','Status'],P.slice(0,n).map(p=>[p[0],p[1],p[2],usd(p[3]),'<span class="tag ok">Received</span>']));
+const top4=()=>stats([['Total booking value',usd(sum(8)),B.length+' bookings'],['Revenue received',usd(sum(9)),Math.round(sum(9)/sum(8)*100)+'% of booked value'],['Due payments',usd(sum(8)-sum(9)),'Still to collect'],['Guests',sum(7),'Upcoming tours']]);
+const views={
+Overview(){const m=[['Aug',3200],['Sep',4100],['Oct',5600],['Nov',6900],['Dec',sum(9)]],max=Math.max(...m.map(x=>x[1]));
+return top4()+`<div class="two"><div class="box"><h2>Revenue by month</h2><div class="bars">${m.map(x=>`<div>${usd(x[1])}<i style="height:${x[1]/max*110}px"></i>${x[0]}</div>`).join('')}</div></div>${table('Upcoming departures',['Start','Customer','Tour'],B.slice(0,4).map(b=>[b[5],b[0],b[4]]))}</div>`+table('Follow up today',['Lead','Source','Interested in',''],leads.map((l,i)=>[l,i]).filter(([l])=>l[4]==0).map(([l,i])=>[av(l[0])+l[0],l[1],l[3],`<button onclick="wa(${i})">Message</button>`]))+payT('Recent payments',4)},
+CRM(){const c=chats[cur];return `<div class="box chat"><div class="list">${chats.map((x,i)=>`<button class="${i==cur?'on':''}" onclick="cur=${i};render()"><b>${x.n}</b><br><small>${x.s}</small></button>`).join('')}</div><div class="conv"><div class="bar"><b>${c.n}</b><label><small>Assigned to </small><select onchange="chats[cur].a=this.value"><option>Unassigned</option>${team.map(t=>{const f=esc(t[0].split(' ')[0]);return `<option ${f==c.a?'selected':''}>${f}</option>`}).join('')}</select></label></div><div id="msgs">${c.m.map(m=>`<div class="msg ${m[0]?'me':''}">${esc(m[1])}</div>`).join('')}</div><div class="send"><input id="txt" ${c.w?'disabled':''} placeholder="${c.w?'Template sent. Waiting for a reply':'Type a message'}" onkeydown="if(event.key=='Enter')send()"><button class="p" ${c.w?'disabled':''} onclick="send()">Send</button></div></div></div>`},
+Leads(){return stats(sources.map(x=>{const l=leads.filter(a=>a[1]==x);return [x+' leads',l.length,l.filter(a=>a[4]==3).length+' booked']}))+['All',...sources].map(x=>`<button class="chip ${x==filter?'on':''}" onclick="filter='${x}';render()">${x}</button>`).join('')+table('Lead list',['Name','Source','Phone','Interested in','Stage',''],leads.map((l,i)=>[l,i]).filter(([l])=>filter=='All'||l[1]==filter).map(([l,i])=>[av(l[0])+l[0],`<span class="tag">${l[1]}</span>`,l[2],l[3],`<select onchange="leads[${i}][4]=+this.value;render()">${stages.map((t,n)=>`<option value="${n}" ${n==l[4]?'selected':''}>${t}</option>`).join('')}</select>`,`<button onclick="wa(${i})">Message on WhatsApp</button>`]))},
+Calendar(){let c='';for(let i=0;i<4;i++)c+='<div></div>';for(let d=1;d<=31;d++)c+=`<div><small>${d}</small>${B.filter(b=>b[5]==String(d).padStart(2,'0')+' Jan').map(b=>`<span>${b[4]}<br>${b[0].split(' ')[0]}</span>`).join('')}</div>`;
+return `<div class="box"><h2>January 2027</h2><div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div style="min-height:0"><b>${d}</b></div>`).join('')}${c}</div></div>`+table('Assign guides',['Start','Tour','Customer','Guide'],B.map((b,i)=>[b[5],b[4],b[0],`<select onchange="guide[${i}]=this.value"><option>Choose guide</option>${team.map(t=>`<option ${guide[i]==esc(t[0])?'selected':''}>${esc(t[0])}</option>`).join('')}</select>`]))},
+Quotes(){const total=Math.round(price[q.t]*q.g*(1-q.d/100));return `<div class="box"><h2>New quotation</h2><div class="form"><label>Lead<select onchange="q.c=+this.value;render()">${leads.map((l,i)=>`<option value="${i}" ${i==q.c?'selected':''}>${l[0]}</option>`).join('')}</select></label><label>Tour<select onchange="q.t=this.value;render()">${Object.keys(price).map(t=>`<option ${t==q.t?'selected':''}>${t}</option>`).join('')}</select></label><label>Guests<input type="number" min="1" value="${q.g}" onchange="q.g=Math.max(1,+this.value||1);render()"></label><label>Discount %<input type="number" min="0" max="50" value="${q.d}" onchange="q.d=Math.min(50,Math.max(0,+this.value||0));render()"></label></div></div>`+stats([['Quote total',usd(total),q.g+' guests, '+q.t],['Advance to confirm',usd(Math.round(total*.3)),'30% of total']])+`<button class="p" onclick="sendQuote(${total})">Send on WhatsApp</button>`},
+Bookings:()=>top4()+table('All bookings',['Customer','Country','Tour','Start','End','Guests','Total','Advance / paid','Due','Status',''],B.map((b,i)=>[av(b[0])+b[0],b[1],b[4],b[5],b[6],b[7],usd(b[8]),usd(b[9]),usd(b[8]-b[9]),status(b),`<button onclick="location.hash='trip-${i}'">View details</button> <button onclick="openChat(${i})">Chat</button>`])),
+Payments:()=>top4()+`<p style="margin-bottom:16px"><button class="p" onclick="payDue()">Simulate PayPal payment</button></p>`+payT('Payment history',99),
+Team:()=>`<p style="margin-bottom:16px"><input id="tn" placeholder="Name"> <input id="tr" placeholder="Role"> <button class="p" onclick="addMember()">Add member</button></p>`+table('Team members',['Name','Role','Open chats'],team.map(t=>[esc(t[0]),esc(t[1]),chats.filter(c=>c.a==t[0].split(' ')[0]).length]))
+};
+const hotels=[['Sample Heritage Inn','Kandy',70],['Sample Bay Resort','Mirissa',95],['Sample Lake Hotel','Sigiriya',85],['Sample Safari Lodge','Yala',120]],stay={0:0,1:1,2:2,3:3},conf={},tstat={};
+const clean=v=>v.replace(/[<>"'&]/g,'').trim(),nights=b=>parseInt(b[6])-parseInt(b[5]);
+const plan={'Hill Country':['Airport pickup, drive to Kandy','Temple of the Tooth and Peradeniya Gardens','Train to Nuwara Eliya','Ella and Nine Arch Bridge','Return to Colombo'],'South Coast':['Airport pickup, drive to Galle','Galle Fort walk','Mirissa whale watching','Tangalle beach','Return to airport'],'Cultural Triangle':['Airport pickup, drive to Anuradhapura','Sacred city and Mihintale','Sigiriya and Dambulla','Return to Colombo'],'Wildlife Safari':['Drive to Yala','Morning and evening safari','Return to Colombo']};
+const pick=i=>`<select onchange="guide[${i}]=this.value"><option>Choose driver guide</option>${team.map(t=>`<option ${guide[i]==esc(t[0])?'selected':''}>${esc(t[0])}</option>`).join('')}</select>`;
+const flip=(o,i,a,b)=>`<button class="tag ${o[i]?'ok':'due'}" onclick="${o==conf?'conf':'tstat'}[${i}]=!${o==conf?'conf':'tstat'}[${i}];render()">${o[i]?b:a}</button>`;
+const transferT=ix=>table('Airport transfers',['Date','Guest','Route','Driver','Status'],ix.map(i=>[B[i][5],B[i][0],'CMB Airport → '+plan[B[i][4]][0].split(' to ').pop(),pick(i),flip(tstat,i,'Requested','Confirmed')]));
+const hotelT=ix=>table('Hotel assignments',['Guest','Hotel','Check in','Nights','Rooms','Hotel cost','Status'],ix.map(i=>{const b=B[i],h=hotels[stay[i]],rm=Math.ceil(b[7]/2);return [b[0],`<select onchange="stay[${i}]=+this.value;conf[${i}]=false;render()">${h?'':'<option>Choose hotel</option>'}${hotels.map((x,n)=>`<option value="${n}" ${n==stay[i]?'selected':''}>${x[0]}, ${x[1]}</option>`).join('')}</select>`,b[5],nights(b),rm,h?usd(h[2]*rm*nights(b)):'-',flip(conf,i,'Pending','Booked')]}));
+function addHotel(){const n=clean($('#hn').value),c=clean($('#hc').value),v=+$('#hp').value;if(!n||!(v>0))return alertBox('Enter a hotel name and a nightly price.');hotels.push([n,c,v]);render()}
+function addPack(){const n=clean($('#pn').value),d=+$('#pd').value,v=+$('#pp').value;if(!n||price[n]||!(d>0&&d<31)||!(v>0))return alertBox('Enter a new name, 1 to 30 days and a price.');price[n]=v;plan[n]=Array.from({length:d},()=>'');sel=n;render()}
+let sel='Hill Country',bf='All';
+let tab='Itinerary';
+function trip(i){const b=B[i],t={Itinerary:()=>table('Day by day',['Day','Plan'],plan[b[4]].map((x,n)=>[n+1,x])),Transfers:()=>transferT([i]),Hotels:()=>hotelT([i]),Payments:()=>table('Payments',['Date','Method','Amount'],P.filter(x=>x[1]==b[0]).map(x=>[x[0],x[2],usd(x[3])]))};
+return `<div class="box info"><div>${av(b[0])}<b>${b[0]}</b>${status(b)}</div><div><small>Tour</small><b>${b[4]}</b>${b[5]} to ${b[6]}</div><div><small>Guests</small><b>${b[7]}</b>${b[1]}</div><div><small>Due</small><b>${usd(b[8]-b[9])}</b>of ${usd(b[8])}</div><div><small>Contact</small><b>${b[3]}</b>${b[2]}</div></div>${Object.keys(t).map(k=>`<button class="chip ${k==tab?'on':''}" onclick="tab='${k}';render()">${k}<b>${k=='Itinerary'?plan[b[4]].length:k=='Payments'?P.filter(x=>x[1]==b[0]).length:1}</b></button>`).join('')}<button class="chip" onclick="openChat(${i})">Chat</button>`+t[tab]()}
+const all=()=>B.map((b,i)=>i);
+views.Transfers=()=>transferT(all());views.Hotels=()=>`<div class="box"><h2>Add hotel and price</h2><div class="form"><label>Hotel<input id="hn"></label><label>City<input id="hc"></label><label>USD per room per night<input id="hp" type="number"></label><button class="p" onclick="addHotel()">Add hotel</button></div></div>`+table('Price list',['Hotel','City','Per night'],hotels.map(h=>[h[0],h[1],usd(h[2])]))+hotelT(all());
+views.Packages=()=>`<div class="box"><h2>Create tour package</h2><div class="form"><label>Name<input id="pn"></label><label>Days<input id="pd" type="number" value="3"></label><label>USD per person<input id="pp" type="number"></label><button class="p" onclick="addPack()">Create package</button></div></div>`+Object.keys(price).map(n=>`<button class="chip ${n==sel?'on':''}" onclick="sel='${n}';render()">${n}<b>${plan[n].length}</b></button>`).join('')+`<div class="box"><h2>Itinerary: ${sel}, ${usd(price[sel])} per person</h2><div class="form" style="display:grid">${plan[sel].map((x,i)=>`<label>Day ${i+1}<input value="${x}" placeholder="What happens on this day?" onchange="plan[sel][${i}]=clean(this.value)"></label>`).join('')}<button onclick="plan[sel].push('');render()">Add day</button></div></div>`;
+views.Bookings=()=>{const f={All:()=>true,'Balance due':b=>b[9]<b[8],'Paid in full':b=>b[9]>=b[8]};return top4()+Object.keys(f).map(k=>`<button class="chip ${k==bf?'on':''}" onclick="bf='${k}';render()">${k}<b>${B.filter(f[k]).length}</b></button>`).join('')+B.map((b,i)=>!f[bf](b)?'':`<div class="row"><div>${av(b[0])}<b>${b[0]}</b><small>${b[1]}, ${b[7]} guests</small><small>${b[2]}, ${b[3]}</small></div><div><b>${b[4]}</b><small>${b[5]} to ${b[6]}</small></div><div><b>${usd(b[8])}</b><small>Paid ${usd(b[9])}, due ${usd(b[8]-b[9])}</small></div><div>${status(b)}</div><details class="kb"><summary aria-label="Actions">⋮</summary><div><button onclick="location.hash='trip-${i}'">View details</button><button onclick="openChat(${i})">Chat</button><button onclick="detail(${i})">Quick view</button></div></details></div>`).join('')};
+views.Invoices=()=>table('Invoices',['Invoice','Guest','Total','Due','Status',''],B.map((b,i)=>[`INV-${101+i}`,b[0],usd(b[8]),usd(b[8]-b[9]),status(b),`<button onclick="detail(${i})">View</button>${b[9]<b[8]?` <button onclick="outreach(B[${i}][0],'Friendly reminder: ${usd(b[8]-b[9])} is due before your tour.')">Send reminder</button>`:''}`]));
+views.Tools=()=>`<div class="box"><h2>Currency converter</h2><div class="form"><label>USD<input id="cu" type="number" value="100" oninput="conv()"></label><label>Rate (enter today's)<input id="cr" type="number" value="300" oninput="conv()"></label><b id="lkr">LKR 30,000</b></div></div><div class="box"><h2>Airport name board</h2><div class="form"><label>Guest<select onchange="$('#sign').textContent=this.value">${B.map(b=>`<option>${b[0]}</option>`).join('')}</select></label><button class="p" onclick="$('#sign').requestFullscreen&&$('#sign').requestFullscreen()">Show full screen</button></div><div id="sign">${B[0][0]}</div></div>`;
+function conv(){$('#lkr').textContent='LKR '+Math.round($('#cu').value*$('#cr').value).toLocaleString('en-US')}
+const menu=[['CRM',['Overview','Leads','CRM','Quotes']],['Operations',['Bookings','Packages','Calendar','Transfers','Hotels']],['Finance',['Payments','Invoices']],['Manage',['Team','Tools']]];
+const paths={Overview:'M12 3a9 9 0 109 9h-9z',Leads:'M4 5h16l-6 7v7l-4-2v-5z',CRM:'M4 5h16v11H9l-5 4z',Quotes:'M6 3h9l4 4v14H6zM9 12h7M9 16h5',Bookings:'M4 8h16v12H4zM9 8V4h6v4',Packages:'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9',Calendar:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',Transfers:'M4 16v-5l2-5h12l2 5v5zM7 16v3M17 16v3M4 11h16',Hotels:'M5 21V4h14v17M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-4h4v4',Payments:'M3 6h18v12H3zM3 10h18',Invoices:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',Team:'M9 11a4 4 0 100-8 4 4 0 000 8zM3 21a6 6 0 0112 0M16 4a4 4 0 010 7M18 15a6 6 0 013 6',Tools:'M14 6a4 4 0 005 5l-8 9-4-4 9-8z'};
+const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[n]}"/></svg>`,shut={};
+function render(){
+const badge={Leads:leads.filter(l=>!l[4]).length,Invoices:B.filter(b=>b[9]<b[8]).length};
+$('#nav').innerHTML=`<div class="logo"><svg viewBox="0 0 24 24" style="width:34px;height:34px;color:#ffd23f"><path d="M3 20L10 7l4 7 2-3 5 9zM17 6a1.5 1.5 0 100-.1"/></svg><div>EMT<span>SRI LANKA TOURS</span></div><button class="x" aria-label="Close menu" onclick="closeNav()">×</button></div>`+menu.map(([g,l],n)=>`<details ${shut[g]?'':'open'} ontoggle="shut['${g}']=!this.open" class="${n==3?'foot':''}"><summary>${g}</summary>${l.map(p=>`<a href="#${p.toLowerCase()}" onclick="$('#nav').classList.remove('open')" class="${p==page?'on':''}">${icon(p)}${p}${badge[p]?`<i>${badge[p]}</i>`:''}</a>`).join('')}</details>`).join('');
+const k=location.hash.match(/^#trip-(\d+)$/),t=k&&B[k[1]];
+$('#main').innerHTML=`<header><h1><button class="menu" aria-label="Menu" onclick="$('#nav').classList.toggle('open')">☰</button>${t?'<span class="m">Bookings ›</span> '+t[0]:page}</h1><div><button onclick="theme()" aria-label="Light or dark">◐</button> <button onclick="logout()">Sign out</button></div></header>`+(t?trip(+k[1]):views[page]());
+const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight}
+function closeNav(){$('#nav').classList.remove('open')}
+document.onkeydown=e=>{if(e.key=='Escape')closeNav()};
+function login(){if($('#u').value.trim().toLowerCase()=='admin'&&$('#pw').value=='admin'){$('#login').hidden=true;try{sessionStorage.setItem('in','1')}catch(e){}}else $('#err').textContent='Wrong username or password. Use admin / admin.'}
+function logout(){try{sessionStorage.removeItem('in')}catch(e){}$('#pw').value='';$('#login').hidden=false}
+try{$('#login').hidden=!!sessionStorage.getItem('in')}catch(e){$('#login').hidden=false}
+function send(){const v=$('#txt').value.trim();if(!v)return;const c=chats[cur];c.m.push([1,v]);render();$('#txt').focus();
+setTimeout(()=>{c.m.push([0,'Thank you! That sounds good.']);if(page=='CRM'&&chats[cur]==c){const d=$('#txt').value;render();$('#txt').value=d;$('#txt').focus()}},1200)}
+function chatFor(n){let k=chats.findIndex(c=>c.n==n);if(k<0)k=chats.push({n,s:'WhatsApp',a:'Unassigned',m:[]})-1;return k}
+function outreach(n,text){const k=chatFor(n),c=chats[k],open=!c.w&&c.m.some(m=>!m[0]);c.m.push([1,text]);cur=k;
+if(!open){c.w=1;setTimeout(()=>{c.w=0;c.m.push([0,'Hi, yes, I am interested. Tell me more.']);if(page=='CRM')render()},2500)}
+if(location.hash=='#crm')render();else location.hash='crm'}
+function wa(i){const l=leads[i];if(!l[4])l[4]=1;outreach(l[0],`Hello ${l[0].split(' ')[0]}, thank you for asking about our ${l[3]} tour. Would you like the details?`)}
+function sendQuote(t){const l=leads[q.c];l[4]=Math.max(l[4],2);outreach(l[0],`Your quote: ${q.t} for ${q.g} guests, ${usd(t)}.`)}
+function addMember(){const n=$('#tn').value.trim();if(!n)return $('#tn').focus();team.push([n,$('#tr').value.trim()||'Team member']);render()}
+function detail(i){const b=B[i],d=$('#dlg');d.innerHTML=`<h3>${b[0]}</h3><p>${b[1]}<br>${b[2]}<br>${b[3]}</p><p>${b[4]} tour, ${b[5]} to ${b[6]}, ${b[7]} guests</p><p>Total ${usd(b[8])}<br>Paid ${usd(b[9])}<br>Due ${usd(b[8]-b[9])}</p><p>${status(b)}</p><p><button onclick="dlg.close()">Close</button></p>`;d.showModal()}
+function openChat(i){let k=chats.findIndex(c=>c.n==B[i][0]);if(k<0)k=chats.push({n:B[i][0],s:'Booking',a:'Unassigned',m:[]})-1;cur=k;location.hash='crm'}
+function payDue(){const b=B.find(b=>b[9]<b[8]);if(!b)return alertBox('All bookings are paid in full.');const a=b[8]-b[9];b[9]=b[8];P.unshift(['Today',b[0],'PayPal',a]);render();alertBox(`${usd(a)} received from ${b[0]}. Booking marked as paid in full.`)}
+function alertBox(t){const d=$('#dlg');d.innerHTML=`<p>${t}</p><p><button class="p" onclick="dlg.close()">OK</button></p>`;d.showModal()}
+function theme(){const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('t',r.dataset.theme)}catch(e){}}
+try{const t=localStorage.getItem('t');if(t)document.documentElement.dataset.theme=t}catch(e){}
+function route(){page=location.hash.startsWith('#trip-')?'Bookings':menu.flatMap(m=>m[1]).find(p=>'#'+p.toLowerCase()==location.hash)||'Overview';render()}
+addEventListener('hashchange',route);route();
+</script></body></html>
